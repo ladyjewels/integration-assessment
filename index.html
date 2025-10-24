@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Integration Assessment - Are You Winning Publicly But Falling Apart Privately?</title>
+    <meta name="description" content="A free 5-minute assessment to discover where your public success and private reality are misaligned. Get your personalized integration score across Faith, Relationships, and Health.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e5e7eb;
+            border-radius: 9999px;
+            height: 8px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #9333ea;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #9333ea;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-pink-50 min-h-screen">
+    <div id="app"></div>
+
+    <script>
+        const app = {
+            currentStep: 'intro',
+            scores: {
+                faith: [0, 0, 0, 0, 0],
+                relationships: [0, 0, 0, 0, 0],
+                health: [0, 0, 0, 0, 0]
+            },
+            
+            faithQuestions: [
+                "I spend regular, unhurried time in God's presence—not just reading ABOUT Him, but actually BEING with Him.",
+                "My spiritual practices (prayer, worship, Scripture) feel life-giving rather than like another item on my to-do list.",
+                "I seek God's guidance BEFORE making major decisions, not just asking Him to bless what I've already decided.",
+                "I'm vulnerable with God about my struggles, doubts, and fears—not just presenting my 'good Christian' self.",
+                "My intimacy with God directly impacts how I show up in my work and relationships."
+            ],
+            
+            relationshipQuestions: [
+                "The people closest to me would say I'm fully present when I'm with them (not distracted, not half-listening).",
+                "I prioritize quality time with my loved ones even when work is demanding.",
+                "My spouse/partner/closest relationships feel nourished, not neglected, by my success.",
+                "I'm known—truly known—by at least 2-3 people who see beyond my public image.",
+                "When I'm home, I can mentally and emotionally leave work behind and be fully engaged."
+            ],
+            
+            healthQuestions: [
+                "I get 7-8 hours of quality sleep most nights without relying on caffeine or sleep aids to function.",
+                "I move my body regularly in ways that feel nourishing, not punishing.",
+                "I eat nourishing meals at regular times (not surviving on coffee and willpower).",
+                "I have healthy coping mechanisms for stress—not just powering through until I crash.",
+                "I make time for rest, play, and activities that bring me joy (not just productivity)."
+            ],
+            
+            updateScore(domain, index, value) {
+                this.scores[domain][index] = parseInt(value);
+                this.render();
+            },
+            
+            calculateDomainScore(domain) {
+                return this.scores[domain].reduce((sum, score) => sum + score, 0);
+            },
+            
+            calculateTotalScore() {
+                return this.calculateDomainScore('faith') + 
+                       this.calculateDomainScore('relationships') + 
+                       this.calculateDomainScore('health');
+            },
+            
+            getScoreInterpretation(total) {
+                if (total <= 75) {
+                    return {
+                        title: "🚨 CRITICAL ZONE",
+                        subtitle: "You're in survival mode",
+                        color: "bg-red-50 border-red-500",
+                        textColor: "text-red-800",
+                        description: "Your public life may look impressive, but your private foundation is crumbling. You're likely exhausted, disconnected, and one crisis away from burnout.",
+                        happening: [
+                            "You're performing, not stewarding",
+                            "Your success is built on an unsustainable foundation",
+                            "You're giving from an empty well"
+                        ],
+                        nextStep: "You need immediate intervention. It's time to pause, assess, and rebuild before something breaks. Consider getting support from a counselor, coach, or trusted mentor."
+                    };
+                } else if (total <= 105) {
+                    return {
+                        title: "⚠️ FRAGMENTED ZONE",
+                        subtitle: "You're managing, but not integrated",
+                        color: "bg-yellow-50 border-yellow-500",
+                        textColor: "text-yellow-800",
+                        description: "You're doing okay in some areas, but there's significant imbalance. You likely excel in one domain (probably career) while others are neglected.",
+                        happening: [
+                            "You're compartmentalized—successful here, struggling there",
+                            "You feel the tension between public image and private reality",
+                            "You know something needs to change, but you're not sure where to start"
+                        ],
+                        nextStep: "Focus on bringing up your lowest-scoring domain. Don't try to fix everything at once—pick ONE area and commit to small, consistent actions."
+                    };
+                } else if (total <= 135) {
+                    return {
+                        title: "✅ EMERGING INTEGRATION",
+                        subtitle: "You're on the right track",
+                        color: "bg-blue-50 border-blue-500",
+                        textColor: "text-blue-800",
+                        description: "You're building a sustainable foundation, though there's still work to do. You're learning to steward your life, not just manage your image.",
+                        happening: [
+                            "You're making progress toward wholeness",
+                            "You still have areas that need attention",
+                            "You're committed to the journey, not just the destination"
+                        ],
+                        nextStep: "Identify where you scored lowest and create an intentional plan to strengthen that area. You're close to true integration—don't stop now."
+                    };
+                } else {
+                    return {
+                        title: "🌟 INTEGRATED LIFE",
+                        subtitle: "You're thriving",
+                        color: "bg-green-50 border-green-500",
+                        textColor: "text-green-800",
+                        description: "Your public and private life are aligned. You're stewarding well across faith, family, and health. You're building something sustainable.",
+                        happening: [
+                            "You've learned to say no to performance and yes to stewardship",
+                            "Your success flows from wholeness, not at the expense of it",
+                            "You're modeling integrated living for others"
+                        ],
+                        nextStep: "Maintain what you've built. Consider mentoring others who are earlier in the journey. Stay vigilant about drift—integration requires ongoing attention."
+                    };
+                }
+            },
+            
+            getLowestDomain() {
+                const faithScore = this.calculateDomainScore('faith');
+                const relScore = this.calculateDomainScore('relationships');
+                const healthScore = this.calculateDomainScore('health');
+                
+                if (faithScore <= relScore && faithScore <= healthScore) return 'Faith';
+                if (relScore <= healthScore) return 'Relationships';
+                return 'Health';
+            },
+            
+            render() {
+                const container = document.getElementById('app');
+                
+                if (this.currentStep === 'intro') {
+                    container.innerHTML = this.renderIntro();
+                } else if (this.currentStep === 'faith') {
+                    container.innerHTML = this.renderFaith();
+                } else if (this.currentStep === 'relationships') {
+                    container.innerHTML = this.renderRelationships();
+                } else if (this.currentStep === 'health') {
+                    container.innerHTML = this.renderHealth();
+                } else if (this.currentStep === 'results') {
+                    container.innerHTML = this.renderResults();
+                }
+                
+                this.attachEventListeners();
+            },
+            
+            renderIntro() {
+                return `
+                    <div class="p-6 max-w-3xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                            <div class="text-center mb-8">
+                                <div class="text-6xl mb-4">✨</div>
+                                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                                    The Integration Assessment
+                                </h1>
+                                <p class="text-xl text-gray-600 italic">
+                                    Are you winning publicly but falling apart privately?
+                                </p>
+                            </div>
+
+                            <div class="bg-purple-50 rounded-lg p-6 mb-8">
+                                <h2 class="text-2xl font-bold text-gray-900 mb-4">What This Will Reveal:</h2>
+                                <div class="space-y-3">
+                                    <div class="flex items-start gap-3">
+                                        <span class="text-purple-600 text-xl">✓</span>
+                                        <p class="text-gray-700">Identify where you're thriving vs. barely surviving</p>
+                                    </div>
+                                    <div class="flex items-start gap-3">
+                                        <span class="text-purple-600 text-xl">✓</span>
+                                        <p class="text-gray-700">Discover your integration score across 3 key domains</p>
+                                    </div>
+                                    <div class="flex items-start gap-3">
+                                        <span class="text-purple-600 text-xl">✓</span>
+                                        <p class="text-gray-700">Understand the gap between performance and stewardship</p>
+                                    </div>
+                                    <div class="flex items-start gap-3">
+                                        <span class="text-purple-600 text-xl">✓</span>
+                                        <p class="text-gray-700">Get personalized next steps for rebuilding your foundation</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg p-6 mb-8">
+                                <h3 class="font-bold text-gray-900 mb-2">How It Works:</h3>
+                                <p class="text-gray-700 mb-4">
+                                    Rate yourself honestly on 15 statements across 3 domains: Faith, Relationships, and Health.
+                                </p>
+                                <p class="text-gray-600 text-sm">
+                                    <strong>Time to complete:</strong> 5-7 minutes
+                                </p>
+                            </div>
+
+                            <button onclick="app.goToStep('faith')" class="w-full bg-purple-600 text-white font-bold py-4 px-8 rounded-lg hover:bg-purple-700 transition text-lg">
+                                Start Assessment →
+                            </button>
+
+                            <p class="text-center text-gray-500 text-sm mt-4">
+                                Be honest. This is for YOU, not for anyone else.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderFaith() {
+                const faithScore = this.calculateDomainScore('faith');
+                return `
+                    <div class="p-6 max-w-3xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="text-4xl">💜</div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-900">Domain 1: Faith</h2>
+                                    <p class="text-gray-600">Your Relationship with God</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress: 1 of 3</span>
+                                    <span>Score: ${faithScore} / 50</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-purple-600 h-2 rounded-full" style="width: 33%"></div>
+                                </div>
+                            </div>
+
+                            ${this.faithQuestions.map((q, i) => this.renderQuestion(q, i, 'faith')).join('')}
+
+                            <div class="flex gap-4 mt-8">
+                                <button onclick="app.goToStep('intro')" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-lg hover:bg-gray-300 transition">
+                                    Back
+                                </button>
+                                <button onclick="app.goToStep('relationships')" class="flex-1 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 transition">
+                                    Next: Relationships →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderRelationships() {
+                const relScore = this.calculateDomainScore('relationships');
+                return `
+                    <div class="p-6 max-w-3xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="text-4xl">💗</div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-900">Domain 2: Relationships</h2>
+                                    <p class="text-gray-600">The People Closest to You</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress: 2 of 3</span>
+                                    <span>Score: ${relScore} / 50</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-purple-600 h-2 rounded-full" style="width: 66%"></div>
+                                </div>
+                            </div>
+
+                            ${this.relationshipQuestions.map((q, i) => this.renderQuestion(q, i, 'relationships')).join('')}
+
+                            <div class="flex gap-4 mt-8">
+                                <button onclick="app.goToStep('faith')" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-lg hover:bg-gray-300 transition">
+                                    Back
+                                </button>
+                                <button onclick="app.goToStep('health')" class="flex-1 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 transition">
+                                    Next: Health →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderHealth() {
+                const healthScore = this.calculateDomainScore('health');
+                return `
+                    <div class="p-6 max-w-3xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="text-4xl">💙</div>
+                                <div>
+                                    <h2 class="text-3xl font-bold text-gray-900">Domain 3: Health & Wholeness</h2>
+                                    <p class="text-gray-600">Your Physical, Emotional & Mental Well-Being</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress: 3 of 3</span>
+                                    <span>Score: ${healthScore} / 50</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-purple-600 h-2 rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+
+                            ${this.healthQuestions.map((q, i) => this.renderQuestion(q, i, 'health')).join('')}
+
+                            <div class="flex gap-4 mt-8">
+                                <button onclick="app.goToStep('relationships')" class="flex-1 bg-gray-200 text-gray-700 font-bold py-3 px-6 rounded-lg hover:bg-gray-300 transition">
+                                    Back
+                                </button>
+                                <button onclick="app.goToStep('results')" class="flex-1 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 transition">
+                                    See My Results →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderQuestion(question, index, domain) {
+                const value = this.scores[domain][index];
+                return `
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-4">
+                        <p class="text-gray-700 mb-4 font-medium">${question}</p>
+                        <div class="flex items-center gap-4">
+                            <span class="text-sm text-gray-500 whitespace-nowrap">1 (Struggling)</span>
+                            <input 
+                                type="range" 
+                                min="0" 
+                                max="10" 
+                                value="${value}" 
+                                class="flex-1"
+                                data-domain="${domain}"
+                                data-index="${index}"
+                            />
+                            <span class="text-2xl font-bold text-purple-600 w-12 text-center">${value || '0'}</span>
+                            <span class="text-sm text-gray-500 whitespace-nowrap">10 (Thriving)</span>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            renderResults() {
+                const totalScore = this.calculateTotalScore();
+                const interpretation = this.getScoreInterpretation(totalScore);
+                const lowestDomain = this.getLowestDomain();
+                const faithScore = this.calculateDomainScore('faith');
+                const relScore = this.calculateDomainScore('relationships');
+                const healthScore = this.calculateDomainScore('health');
+
+                return `
+                    <div class="p-6 max-w-4xl mx-auto">
+                        <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                            <div class="text-center mb-8">
+                                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                                    Your Integration Score
+                                </h1>
+                                <div class="text-6xl md:text-7xl font-bold text-purple-600 mb-2">
+                                    ${totalScore}
+                                </div>
+                                <p class="text-2xl text-gray-600">out of 150</p>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                                <div class="bg-purple-50 p-6 rounded-lg text-center">
+                                    <div class="text-4xl mb-2">💜</div>
+                                    <p class="text-sm text-gray-600 mb-1">Faith</p>
+                                    <p class="text-3xl font-bold text-gray-900">${faithScore}</p>
+                                    <p class="text-sm text-gray-500">/ 50</p>
+                                </div>
+                                <div class="bg-pink-50 p-6 rounded-lg text-center">
+                                    <div class="text-4xl mb-2">💗</div>
+                                    <p class="text-sm text-gray-600 mb-1">Relationships</p>
+                                    <p class="text-3xl font-bold text-gray-900">${relScore}</p>
+                                    <p class="text-sm text-gray-500">/ 50</p>
+                                </div>
+                                <div class="bg-blue-50 p-6 rounded-lg text-center">
+                                    <div class="text-4xl mb-2">💙</div>
+                                    <p class="text-sm text-gray-600 mb-1">Health</p>
+                                    <p class="text-3xl font-bold text-gray-900">${healthScore}</p>
+                                    <p class="text-sm text-gray-500">/ 50</p>
+                                </div>
+                            </div>
+
+                            <div class="border-l-4 ${interpretation.color} rounded-lg p-6 mb-8">
+                                <h2 class="text-3xl font-bold mb-2 ${interpretation.textColor}">
+                                    ${interpretation.title}
+                                </h2>
+                                <p class="text-xl text-gray-700 mb-4">${interpretation.subtitle}</p>
+                                <p class="text-gray-700 mb-4">${interpretation.description}</p>
+                                
+                                <h3 class="font-bold text-gray-900 mb-2">What's happening:</h3>
+                                <ul class="space-y-2 mb-4">
+                                    ${interpretation.happening.map(item => `
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-purple-600 mt-1">•</span>
+                                            <span class="text-gray-700">${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+
+                                <h3 class="font-bold text-gray-900 mb-2">Your next step:</h3>
+                                <p class="text-gray-700">${interpretation.nextStep}</p>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-lg p-6 mb-8">
+                                <h3 class="text-xl font-bold text-gray-900 mb-3">
+                                    💡 Your Lowest-Scoring Domain: ${lowestDomain}
+                                </h3>
+                                <p class="text-gray-700 mb-4">
+                                    This is where you need to focus first. Don't try to fix everything at once—pick ONE small action in this area and commit to it consistently.
+                                </p>
+                            </div>
+
+                            <div class="bg-gray-900 text-white rounded-lg p-8 mb-6">
+                                <h3 class="text-2xl font-bold mb-4">Ready to Rebuild Your Foundation?</h3>
+                                <p class="text-gray-300 mb-6">
+                                    Join the Rebuild & Rise™ Hub for weekly coaching, faith-integrated resources, and a community of women who are done performing and ready to steward well.
+                                </p>
+                                <a
+                                    href="https://www.skool.com/shelby-frederick-3409"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-block bg-purple-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-purple-700 transition"
+                                >
+                                    Join the Hub →
+                                </a>
+                            </div>
+
+                            <div class="border-t border-gray-200 pt-6">
+                                <h3 class="text-xl font-bold text-gray-900 mb-4">Continue the Journey:</h3>
+                                <div class="space-y-3">
+                                    <a
+                                        href="https://www.youtube.com/watch?v=J-xzao08-zI&t=72s"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="block bg-white border-2 border-purple-200 rounded-lg p-4 hover:border-purple-400 transition"
+                                    >
+                                        <p class="font-bold text-gray-900">🎙️ Listen to the Full Podcast Episode</p>
+                                        <p class="text-gray-600 text-sm">"The Cost of the Image: When Public Success Hides Private Breakdown"</p>
+                                    </a>
+                                    <a
+                                        href="https://shelby-frederick-lady-jewels.kit.com/5e35637824"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="block bg-white border-2 border-purple-200 rounded-lg p-4 hover:border-purple-400 transition"
+                                    >
+                                        <p class="font-bold text-gray-900">📧 Get the 7-Day Integration Email Series</p>
+                                        <p class="text-gray-600 text-sm">Daily practices to start rebuilding your foundation</p>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-8 pt-6 border-t border-gray-200">
+                                <p class="text-gray-600 italic mb-4">
+                                    "Private wins build public success. Not the other way around."
+                                </p>
+                                <button
+                                    onclick="app.resetAssessment()"
+                                    class="text-purple-600 hover:text-purple-700 font-medium"
+                                >
+                                    Take Assessment Again
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+            
+            attachEventListeners() {
+                // Attach range input listeners
+                document.querySelectorAll('input[type="range"]').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        const domain = e.target.dataset.domain;
+                        const index = parseInt(e.target.dataset.index);
+                        const value = e.target.value;
+                        this.updateScore(domain, index, value);
+                    });
+                });
+            },
+            
+            goToStep(step) {
+                this.currentStep = step;
+                this.render();
+                window.scrollTo(0, 0);
+            },
+            
+            resetAssessment() {
+                this.currentStep = 'intro';
+                this.scores = {
+                    faith: [0, 0, 0, 0, 0],
+                    relationships: [0, 0, 0, 0, 0],
+                    health: [0, 0, 0, 0, 0]
+                };
+                this.render();
+                window.scrollTo(0, 0);
+            }
+        };
+
+        // Initialize app
+        app.render();
+    </script>
+</body>
+</html>
